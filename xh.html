@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄金比例鞋高计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-glow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .result-card {
+            transition: all 0.3s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+        }
+        .animate-pulse-slow {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full mx-auto">
+        <!-- 头部标题 -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">黄金比例鞋高计算器</h1>
+            <p class="text-white/80 text-lg">科学计算完美身材比例所需的鞋子高度</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 输入区域 -->
+            <div class="bg-white rounded-2xl p-8 card-glow">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-ruler-combined text-blue-500 mr-3"></i>
+                    输入您的身体数据
+                </h2>
+                
+                <form id="measurementForm">
+                    <div class="space-y-6">
+                        <!-- 身高输入 -->
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2" for="height">
+                                净身高 (cm)
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="height" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                    placeholder="请输入您的身高"
+                                    min="100"
+                                    max="250"
+                                    step="0.1"
+                                    required
+                                >
+                                <div class="absolute right-3 top-3 text-gray-400">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 下半身长度输入 -->
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2" for="lowerBody">
+                                下半身长度 (cm)
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="lowerBody" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                    placeholder="从肚脐到脚底的长度"
+                                    min="50"
+                                    max="150"
+                                    step="0.1"
+                                    required
+                                >
+                                <div class="absolute right-3 top-3 text-gray-400">
+                                    <i class="fas fa-arrows-alt-v"></i>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">💡 测量提示：从肚脐位置垂直测量到脚底</p>
+                        </div>
+
+                        <!-- 性别选择 -->
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-3">性别</label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center">
+                                    <input type="radio" name="gender" value="male" class="mr-2" checked>
+                                    <span class="text-gray-700">男性</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="gender" value="female" class="mr-2">
+                                    <span class="text-gray-700">女性</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 计算按钮 -->
+                        <button 
+                            type="submit" 
+                            class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 flex items-center justify-center"
+                        >
+                            <i class="fas fa-calculator mr-2"></i>
+                            计算理想鞋高
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 结果展示区域 -->
+            <div class="space-y-6">
+                <!-- 当前比例显示 -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 card-glow">
+                    <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
+                        <i class="fas fa-chart-pie mr-2"></i>
+                        当前身材比例
+                    </h3>
+                    <div id="currentRatio" class="text-center">
+                        <p class="text-white/80 text-lg mb-2">请先输入身体数据</p>
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div class="bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full w-0 transition-all duration-1000" id="ratioBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 计算结果 -->
+                <div id="resultCard" class="bg-white rounded-2xl p-6 card-glow result-card hidden">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-shoe-prints text-purple-500 mr-2"></i>
+                        推荐鞋高
+                    </h3>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-purple-600 mb-2" id="shoeHeight">0.0</div>
+                        <p class="text-gray-600 mb-4">厘米</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <p class="text-blue-700 font-medium">调整后比例</p>
+                                <p class="text-blue-900 font-bold" id="adjustedRatio">0.618</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg">
+                                <p class="text-green-700 font-medium">完美比例</p>
+                                <p class="text-green-900 font-bold">0.618</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 鞋子类型建议 -->
+                <div id="shoeSuggestions" class="bg-white rounded-2xl p-6 card-glow hidden">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                        鞋子类型建议
+                    </h3>
+                    <div class="space-y-3" id="suggestionList">
+                        <!-- 动态生成建议 -->
+                    </div>
+                </div>
+
+                <!-- 历史记录 -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 card-glow">
+                    <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
+                        <i class="fas fa-history mr-2"></i>
+                        计算历史
+                    </h3>
+                    <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto">
+                        <!-- 历史记录将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部信息 -->
+        <div class="text-center mt-8 text-white/60">
+            <p>基于黄金比例 (φ ≈ 0.618) 的科学计算</p>
+        </div>
+    </div>
+
+    <script>
+        // 黄金比例常数
+        const GOLDEN_RATIO = 0.618;
+
+        // 初始化历史记录
+        let calculationHistory = JSON.parse(localStorage.getItem('shoeHeightHistory')) || [];
+
+        // 显示历史记录
+        function displayHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (calculationHistory.length === 0) {
+                historyList.innerHTML = '<p class="text-white/60 text-center">暂无历史记录</p>';
+                return;
+            }
+
+            // 显示最近5条记录
+            const recentHistory = calculationHistory.slice(-5).reverse();
+            
+            recentHistory.forEach(record => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'bg-white/20 p-3 rounded-lg text-white text-sm';
+                historyItem.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${record.gender === 'male' ? '👨' : '👩'} ${record.height}cm</span>
+                        <span class="font-bold">${record.shoeHeight}cm</span>
+                    </div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // 计算理想鞋高
+        function calculateIdealShoeHeight(height, lowerBody) {
+            // 当前上半身长度
+            const upperBody = height - lowerBody;
+            // 当前比例
+            const currentRatio = lowerBody / height;
+            
+            // 计算达到黄金比例需要的下半身长度
+            const idealLowerBody = height * GOLDEN_RATIO;
+            // 需要增加的下半身长度（即鞋高）
+            const neededShoeHeight = idealLowerBody - lowerBody;
+            
+            return {
+                shoeHeight: Math.max(0, neededShoeHeight).toFixed(1),
+                currentRatio: currentRatio.toFixed(3),
+                idealLowerBody: idealLowerBody.toFixed(1)
+            };
+        }
+
+        // 生成鞋子建议
+        function generateShoeSuggestions(shoeHeight) {
+            const height = parseFloat(shoeHeight);
+            const suggestions = [];
+            
+            if (height <= 2) {
+                suggestions.push({
+                    type: '平底鞋/运动鞋',
+                    icon: '👟',
+                    description: '普通鞋款即可满足'
+                });
+            } else if (height <= 5) {
+                suggestions.push({
+                    type: '内增高鞋',
+                    icon: '👞',
+                    description: '选择带有内增高的鞋款'
+                });
+            } else if (height <= 8) {
+                suggestions.push({
+                    type: '厚底鞋/靴子',
+                    icon: '👢',
+                    description: '厚底设计或高帮靴子'
+                });
+            } else {
+                suggestions.push({
+                    type: '专业增高鞋',
+                    icon: '🥾',
+                    description: '专门设计的增高鞋款'
+                });
+            }
+            
+            // 通用建议
+            suggestions.push({
+                type: '鞋垫组合',
+                icon: '⭐',
+                description: '可搭配不同高度鞋垫调整'
+            });
+            
+            return suggestions;
+        }
+
+        // 更新当前比例显示
+        function updateCurrentRatioDisplay(height, lowerBody) {
+            const currentRatio = document.getElementById('currentRatio');
+            const ratioBar = document.getElementById('ratioBar');
+            
+            if (!height || !lowerBody) {
+                currentRatio.innerHTML = `
+                    <p class="text-white/80 text-lg mb-2">请先输入身体数据</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div class="bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full w-0"></div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const ratio = (lowerBody / height).toFixed(3);
+            const ratioPercentage = Math.min(100, (ratio / GOLDEN_RATIO) * 100);
+            
+            currentRatio.innerHTML = `
+                <p class="text-white/80 text-lg mb-2">当前比例: <span class="font-bold">${ratio}</span></p>
+                <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div class="bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full transition-all duration-1000" 
+                         style="width: ${ratioPercentage}%"></div>
+                </div>
+                <p class="text-white/60 text-sm mt-2">目标比例: 0.618</p>
+            `;
+        }
+
+        // 表单提交处理
+        document.getElementById('measurementForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const height = parseFloat(document.getElementById('height').value);
+            const lowerBody = parseFloat(document.getElementById('lowerBody').value);
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            
+            if (lowerBody >= height) {
+                alert('下半身长度不能大于或等于身高！');
+                return;
+            }
+            
+            // 计算结果
+            const result = calculateIdealShoeHeight(height, lowerBody);
+            
+            // 显示结果卡片
+            document.getElementById('resultCard').classList.remove('hidden');
+            document.getElementById('shoeHeight').textContent = result.shoeHeight;
+            document.getElementById('adjustedRatio').textContent = GOLDEN_RATIO;
+            
+            // 生成并显示鞋子建议
+            const suggestions = generateShoeSuggestions(result.shoeHeight);
+            const suggestionList = document.getElementById('suggestionList');
+            suggestionList.innerHTML = '';
+            
+            suggestions.forEach(suggestion => {
+                const suggestionItem = document.createElement('div');
+                suggestionItem.className = 'flex items-center p-3 bg-gray-50 rounded-lg';
+                suggestionItem.innerHTML = `
+                    <span class="text-2xl mr-3">${suggestion.icon}</span>
+                    <div>
+                        <p class="font-semibold text-gray-800">${suggestion.type}</p>
+                        <p class="text-gray-600 text-sm">${suggestion.description}</p>
+                    </div>
+                `;
+                suggestionList.appendChild(suggestionItem);
+            });
+            
+            document.getElementById('shoeSuggestions').classList.remove('hidden');
+            
+            // 保存到历史记录
+            const historyRecord = {
+                height: height,
+                lowerBody: lowerBody,
+                gender: gender,
+                shoeHeight: result.shoeHeight,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            calculationHistory.push(historyRecord);
+            localStorage.setItem('shoeHeightHistory', JSON.stringify(calculationHistory));
+            
+            // 更新历史显示
+            displayHistory();
+        });
+
+        // 实时更新比例显示
+        document.getElementById('height').addEventListener('input', function() {
+            const height = parseFloat(this.value);
+            const lowerBody = parseFloat(document.getElementById('lowerBody').value);
+            updateCurrentRatioDisplay(height, lowerBody);
+        });
+
+        document.getElementById('lowerBody').addEventListener('input', function() {
+            const height = parseFloat(document.getElementById('height').value);
+            const lowerBody = parseFloat(this.value);
+            updateCurrentRatioDisplay(height, lowerBody);
+        });
+
+        // 页面加载时显示历史记录
+        document.addEventListener('DOMContentLoaded', function() {
+            displayHistory();
+        });
+    </script>
+</body>
+</html>
